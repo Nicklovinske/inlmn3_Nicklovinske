@@ -20,41 +20,42 @@ public class Instructor {
     private String phone;
 
     @OneToMany(mappedBy = "instructor")
-    private List<WorkoutClass> workoutClasses = new ArrayList<>;
+    private List<WorkoutClass> workoutClasses = new ArrayList<>();
 
-    protected Instructor(){}
+    protected Instructor() {
+    }
 
-    public Instructor(String name, String phone){
+    public Instructor(String name, String phone) {
         this.name = name;
         this.phone = phone;
     }
 
-    public Integer getId(){
+    public Integer getId() {
         return id;
     }
 
-    public String getName(){
+    public String getName() {
         return name;
     }
 
-    public void setName(String name){
+    public void setName(String name) {
         this.name = name;
     }
 
-    public String getPhone(){
+    public String getPhone() {
         return phone;
     }
 
-    public void setPhone(String phone){
+    public void setPhone(String phone) {
         this.phone = phone;
     }
 
-    public List<WorkoutClass> getWorkoutClasses(){
+    public List<WorkoutClass> getWorkoutClasses() {
         return workoutClasses;
     }
 
     @Override
-    public String toString(){
+    public String toString() {
         return "Instructor [id=" + id + ", name=" + name + ", phone=" + phone + "]";
     }
 

@@ -4,21 +4,17 @@ drop database if exists gymdb;
 create database gymdb;
 use gymdb;
 
-create table instructor
-(
-id    int auto_increment primary key,
-name  varchar(100) not null,
+create table instructor (id int auto_increment primary key,
+name varchar(100) not null,
 phone varchar(20)
 );
 
-create table workout_class
-(
-id            int auto_increment primary key,
-name          varchar(100) not null,
-weekday       varchar(20)  not null,
-start_time    time         not null,
-max_spots     int          not null,
-instructor_id int          not null,
+create table workout_class (id int auto_increment primary key,
+name varchar(100) not null,
+weekday varchar(20)  not null,
+start_time time not null,
+max_spots int not null,
+instructor_id int not null,
 constraint chk_weekday check(weekday in('Monday','Tuesday','Wednesday','Thursday','Friday')),
 constraint chk_max_spots check (max_spots > 0),
 constraint fk_workout_instructor
@@ -76,7 +72,6 @@ group by i.id, i.name*
 2,Johan Glans,2
 3,Captain Blackbeard,0
 
-
 *select i.id, i.name
 from instructor i
 left join workout_class wc on i.id = wc.instructor_id
@@ -86,4 +81,256 @@ where wc.id is null;*
 3,Captain Blackbeard
 
 # ***--4***
+
+***Instructor Class***
+
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "instructor")
+public class Instructor {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(length = 20)
+    private String phone;
+
+    @OneToMany(mappedBy = "instructor")
+    private List<WorkoutClass> workoutClasses = new ArrayList<>();
+
+    protected Instructor(){}
+
+    public Instructor(String name, String phone){
+        this.name = name;
+        this.phone = phone;
+    }
+
+    public Integer getId(){
+        return id;
+    }
+
+    public String getName(){
+        return name;
+    }
+
+    public void setName(String name){
+        this.name = name;
+    }
+
+    public String getPhone(){
+        return phone;
+    }
+
+    public void setPhone(String phone){
+        this.phone = phone;
+    }
+
+    public List<WorkoutClass> getWorkoutClasses(){
+        return workoutClasses;
+    }
+
+    @Override
+    public String toString(){
+        return "Instructor [id=" + id + ", name=" + name + ", phone=" + phone + "]";
+    }
+
+***WorkoutClass Class***
+
+import jakarta.persistence.*;
+import java.time.LocalTime;
+
+@Entity
+@Table(name = "workout_class")
+public class WorkoutClass {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(nullable = false, length = 20)
+    private String weekday;
+
+    @Column(name = "start_time", nullable = false)
+    private LocalTime startTime;
+
+    @Column(name = "max_spots", nullable = false)
+    private int maxSpots;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "instructor_id", nullable = false)
+    private Instructor instructor;
+
+    protected WorkoutClass() {
+    }
+
+    public WorkoutClass(String name, String weekday, LocalTime startTime, int maxSpots, Instructor instructor) {
+        this.name = name;
+        this.weekday = weekday;
+        this.startTime = startTime;
+        this.maxSpots = maxSpots;
+        this.instructor = instructor;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getWeekday() {
+        return weekday;
+    }
+
+    public void setWeekday(String weekday) {
+        this.weekday = weekday;
+    }
+
+    public LocalTime getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
+    }
+
+    public int getMaxSpots() {
+        return maxSpots;
+    }
+
+    public void setMaxSpots(int maxSpots) {
+        this.maxSpots = maxSpots;
+    }
+
+    public Instructor getInstructor() {
+        return instructor;
+    }
+
+    public void setInstructor(Instructor instructor) {
+        this.instructor = instructor;
+    }
+
+    @Override
+    public String toString() {
+        String instructorName = (instructor != null) ? instructor.getName() : "None";
+        return "WorkoutClass{id=" + id +
+                ", name='" + name + '\'' +
+                ", weekday='" + weekday + '\'' +
+                ", startTime=" + startTime +
+                ", maxSpots=" + maxSpots +
+                ", instructor='" + instructorName + "'}";
+    }
+
+# ***--5***
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
+import org.entities.WorkoutClass;
+
+import java.util.List;
+import java.util.Optional;
+
+public class WorkoutClassRepository {
+
+    private final EntityManagerFactory emf;
+
+    public WorkoutClassRepository(EntityManagerFactory emf) {
+        this.emf = emf;
+    }
+
+    public WorkoutClass create(WorkoutClass workoutClass) {
+        EntityTransaction tx = null;
+        try (EntityManager em = emf.createEntityManager()) {
+            tx = em.getTransaction();
+            tx.begin();
+            em.persist(workoutClass);
+            tx.commit();
+            return workoutClass;
+        } catch (RuntimeException e) {
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+
+    public Optional<WorkoutClass> findById(Integer id) {
+        try (EntityManager em = emf.createEntityManager()) {
+            return Optional.ofNullable(em.find(WorkoutClass.class, id));
+        }
+    }
+
+    public List<WorkoutClass> findAll() {
+        try (EntityManager em = emf.createEntityManager()) {
+            return em.createQuery("select w from WorkoutClass w", WorkoutClass.class).getResultList();
+        }
+    }
+
+    public WorkoutClass update(WorkoutClass workoutClass) {
+        EntityTransaction tx = null;
+        try (EntityManager em = emf.createEntityManager()) {
+            tx = em.getTransaction();
+            tx.begin();
+            WorkoutClass merged = em.merge(workoutClass);
+            tx.commit();
+            return merged;
+        } catch (RuntimeException e) {
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+
+    public boolean delete(Integer id) {
+        EntityTransaction tx = null;
+        try (EntityManager em = emf.createEntityManager()) {
+            tx = em.getTransaction();
+            tx.begin();
+            WorkoutClass existing = em.find(WorkoutClass.class, id);
+            if (existing == null) {
+                tx.rollback();
+                return false;
+            }
+            em.remove(existing);
+            tx.commit();
+            return true;
+        } catch (RuntimeException e) {
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+
+    public List<WorkoutClass> findByWeekday(String weekday) {
+        try (EntityManager em = emf.createEntityManager()) {
+            return em.createQuery(
+                            "select wc from WorkoutClass wc join fetch wc.instructor" +
+                                    " where wc.weekday = :weekday order by wc.startTime", WorkoutClass.class)
+                    .setParameter("weekday", weekday)
+                    .getResultList();
+        }
+    }
+
+}
+
+# ***--6***
 
