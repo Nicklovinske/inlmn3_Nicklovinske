@@ -41,3 +41,49 @@ values ('Crossfit', 'Monday', '07:30', 20, 1),
 
 # ***--3***
 
+*select id, name, weekday, start_time, max_spots
+from workout_class
+where weekday = 'Monday'
+order by start_time asc;*
+
+**svar:**
+1,Crossfit,Monday,07:30:00,20
+2,Spin,Monday,08:00:00,15
+
+*select wc.name as class_name,
+wc.weekday,
+wc.start_time,
+i.name as instructor_name
+from workout_class wc
+inner join instructor i on wc.instructor_id = i.id
+order by wc.weekday, wc.start_time*
+
+**svar:**
+Crossfit,Monday,07:30:00,Nicholas McFarlane
+Spin,Monday,08:00:00,Johan Glans
+Powerlifting,Tuesday,09:00:00,Nicholas McFarlane
+Yoga,Wednesday,17:00:00,Johan Glans
+
+*select i.id,
+i.name as instructor_name,
+count(wc.id) as class_count
+from instructor i
+left join workout_class wc on i.id = wc.instructor_id
+group by i.id, i.name*
+
+**svar:**
+1,Nicholas McFarlane,2
+2,Johan Glans,2
+3,Captain Blackbeard,0
+
+
+*select i.id, i.name
+from instructor i
+left join workout_class wc on i.id = wc.instructor_id
+where wc.id is null;*
+
+**svar:**
+3,Captain Blackbeard
+
+# ***--4***
+

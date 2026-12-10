@@ -35,3 +35,27 @@ values ('Crossfit', 'Monday', '07:30', 20, 1),
        ('Powerlifting', 'Tuesday', '9:00', 10, 1),
        ('Yoga', 'Wednesday', '17:00', 20, 2);
 
+select id, name, weekday, start_time, max_spots
+from workout_class
+where weekday = 'Monday'
+order by start_time asc;
+
+select wc.name as class_name,
+       wc.weekday,
+       wc.start_time,
+       i.name as instructor_name
+from workout_class wc
+inner join instructor i on wc.instructor_id = i.id
+order by wc.weekday, wc.start_time
+
+select i.id,
+       i.name as instructor_name,
+       count(wc.id) as class_count
+from instructor i
+left join workout_class wc on i.id = wc.instructor_id
+group by i.id, i.name
+
+select i.id, i.name
+from instructor i
+left join workout_class wc on i.id = wc.instructor_id
+where wc.id is null;
