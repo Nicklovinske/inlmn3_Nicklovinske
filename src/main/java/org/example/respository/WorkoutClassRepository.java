@@ -40,7 +40,7 @@ public class WorkoutClassRepository {
 
     public List<WorkoutClass> findAll() {
         try (EntityManager em = emf.createEntityManager()) {
-            return em.createQuery("select w from WorkoutClass w", WorkoutClass.class).getResultList();
+            return em.createQuery("select w from WorkoutClass w join fetch w.instructor", WorkoutClass.class).getResultList();
         }
     }
 
