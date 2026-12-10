@@ -242,7 +242,7 @@ public class WorkoutClass {
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
-import org.entities.WorkoutClass;
+import org.example.entities.WorkoutClass;
 
 import java.util.List;
 import java.util.Optional;

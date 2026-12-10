@@ -1,4 +1,4 @@
-package org.entities;
+package org.example.entities;
 
 import jakarta.persistence.*;
 
