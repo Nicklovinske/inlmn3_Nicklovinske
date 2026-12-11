@@ -1,8 +1,9 @@
 package org.example.entities;
 
 import jakarta.persistence.*;
-
 import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "workout_class")
@@ -28,6 +29,9 @@ public class WorkoutClass {
     @JoinColumn(name = "instructor_id", nullable = false)
     private Instructor instructor;
 
+    @ManyToMany(mappedBy = "bookedClasses")
+    private Set<WorkoutClass> members = new HashSet<>();
+
     protected WorkoutClass() {
     }
 
@@ -37,6 +41,10 @@ public class WorkoutClass {
         this.startTime = startTime;
         this.maxSpots = maxSpots;
         this.instructor = instructor;
+    }
+
+    public Set<WorkoutClass> getMembers() {
+        return members;
     }
 
     public Integer getId() {

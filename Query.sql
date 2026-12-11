@@ -59,3 +59,43 @@ select i.id, i.name
 from instructor i
          left join workout_class wc on i.id = wc.instructor_id
 where wc.id is null;
+
+create table member
+(
+    id    int auto_increment primary key,
+    name  varchar(100) not null,
+    email varchar(150) not null unique
+);
+
+create table booking
+(
+    member_id        int not null,
+    workout_class_id int not null,
+    primary key (member_id, workout_class_id),
+    constraint fk_booking_member
+        foreign key (member_id) references member (id)
+            on delete cascade,
+    constraint fk_booking_workout_class
+        foreign key (workout_class_id) references workout_class (id)
+            on delete cascade
+);
+
+insert into member(name, email)
+values ('Darth Vader', 'gloryoftheempire@gmail.com'),
+       ('Darth Revan', 'kotor@yahoo.com'),
+       ('Link', 'boywithoutafairy@hotmail.com');
+
+insert into booking (member_id, workout_class_id)
+values (1, 1),
+       (1, 2),
+       (2, 1),
+       (2, 2),
+       (3, 3),
+       (3, 4);
+
+SELECT wc.name            AS class_name,
+       wc.weekday,
+       COUNT(b.member_id) AS booking_count
+FROM workout_class wc
+         LEFT JOIN booking b ON wc.id = b.workout_class_id
+GROUP BY wc.id, wc.name, wc.weekday;
