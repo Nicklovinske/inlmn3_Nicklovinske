@@ -521,3 +521,81 @@ private Set<WorkoutClass> members = new HashSet<>();
 public Set<WorkoutClass> getMembers() {
 return members;
 }
+
+
+***public class MemberRepository*** {
+
+    private final EntityManagerFactory emf;
+
+    public MemberRepository(EntityManagerFactory emf) {
+        this.emf = emf;
+    }
+
+    public List<Member> findAllWithBookings() {
+        try (EntityManager em = emf.createEntityManager()) {
+            return em.createQuery(
+                    "select distinct m from Member m " +
+                            "left join fetch m.bookedClasses wc " +
+                            "left join fetch wc.instructor " +
+                            "order by m.id",
+                    Member.class
+            ).getResultList();
+        }
+    }
+
+    public Optional<Member> findByIdWithBookings(Integer memberId) {
+        try (EntityManager em = emf.createEntityManager()) {
+            return em.createQuery(
+                            "select m from Member m " +
+                                    "left join fetch m.bookedClasses wc " +
+                                    "left join fetch wc.instructor " +
+                                    "where m.id = :memberId",
+                            Member.class
+                    ).setParameter("memberId", memberId)
+                    .getResultStream()
+                    .findFirst();
+        }
+    }
+
+    public void bookClass(Integer memberId, Integer workoutClassId) {
+        EntityTransaction tx = null;
+        try (EntityManager em = emf.createEntityManager()) {
+            tx = em.getTransaction();
+            tx.begin();
+
+            Member member = em.find(Member.class, memberId);
+            WorkoutClass workoutClass = em.find(WorkoutClass.class, workoutClassId);
+
+            if (member == null || workoutClass == null) {
+                throw new IllegalArgumentException("Member or WorkoutClass not found");
+            }
+
+            member.bookClass(workoutClass);
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+}
+
+***Updates to Main.java***
+
+MemberRepository memberRepository = new MemberRepository(emf);
+
+            IO.println("8. All Members and Bookings");
+            memberRepository.findAllWithBookings().forEach(member -> {
+                IO.println(member);
+                member.getBookedClasses().forEach(wc -> IO.println(wc));
+            });
+
+            IO.println("9. Book Member 1 In Class 4");
+            memberRepository.bookClass(1, 4);
+
+            IO.println("10. Member 1 Booked Classes After New Booking");
+            memberRepository.findByIdWithBookings(1).ifPresent(member -> {
+                IO.println(member.getName() + "'s Booked Classes: ");
+                member.getBookedClasses().forEach(wc -> IO.println(wc));
+            });

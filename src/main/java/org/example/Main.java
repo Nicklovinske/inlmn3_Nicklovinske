@@ -5,6 +5,7 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import org.example.entities.Instructor;
 import org.example.entities.WorkoutClass;
+import org.example.respository.MemberRepository;
 import org.example.respository.WorkoutClassRepository;
 
 import java.time.LocalTime;
@@ -60,6 +61,23 @@ public class Main {
 
             IO.println("7. Find All Classes");
             repository.findAll().forEach(IO::println);
+
+            MemberRepository memberRepository = new MemberRepository(emf);
+
+            IO.println("8. All Members and Bookings");
+            memberRepository.findAllWithBookings().forEach(member -> {
+                IO.println(member);
+                member.getBookedClasses().forEach(wc -> IO.println(wc));
+            });
+
+            IO.println("9. Book Member 1 In Class 4");
+            memberRepository.bookClass(1, 4);
+
+            IO.println("10. Member 1 Booked Classes After New Booking");
+            memberRepository.findByIdWithBookings(1).ifPresent(member -> {
+                IO.println(member.getName() + "'s Booked Classes: ");
+                member.getBookedClasses().forEach(wc -> IO.println(wc));
+            });
         }
     }
 }

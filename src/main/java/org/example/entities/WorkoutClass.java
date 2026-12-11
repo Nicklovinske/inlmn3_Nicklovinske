@@ -30,7 +30,7 @@ public class WorkoutClass {
     private Instructor instructor;
 
     @ManyToMany(mappedBy = "bookedClasses")
-    private Set<WorkoutClass> members = new HashSet<>();
+    private Set<Member> members = new HashSet<>();
 
     protected WorkoutClass() {
     }
@@ -43,7 +43,7 @@ public class WorkoutClass {
         this.instructor = instructor;
     }
 
-    public Set<WorkoutClass> getMembers() {
+    public Set<Member> getMembers() {
         return members;
     }
 
