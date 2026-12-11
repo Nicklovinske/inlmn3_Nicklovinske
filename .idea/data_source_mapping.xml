@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourcePerFileMappings">
-    <file url="file://$PROJECT_DIR$/Query.sql" value="27894974-ba59-4c89-913c-e554eaf1d2fb" />
+    <file url="file://$PROJECT_DIR$/sql/create.sql" value="27894974-ba59-4c89-913c-e554eaf1d2fb" />
   </component>
 </project>
